@@ -360,4 +360,39 @@ class NativeBridge {
       return false;
     }
   }
+
+  static Future<String> getAppVersionLabel() async {
+    try {
+      final res = await _channel.invokeMethod<String>('getAppVersionLabel');
+      return res ?? 'Version 1.0.0';
+    } catch (_) {
+      return 'Version 1.0.0';
+    }
+  }
+
+  static Future<bool> openExternalUrl(String url) async {
+    try {
+      final res = await _channel.invokeMethod<bool>('openExternalUrl', {'url': url});
+      return res ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<bool> openSupportEmail({
+    required String email,
+    required String subject,
+    String body = '',
+  }) async {
+    try {
+      final res = await _channel.invokeMethod<bool>('openSupportEmail', {
+        'email': email,
+        'subject': subject,
+        'body': body,
+      });
+      return res ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
 }

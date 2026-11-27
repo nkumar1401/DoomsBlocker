@@ -16,6 +16,7 @@ import 'kids_mode_screen.dart';
 import '../services/subscription_service.dart';
 import '../widgets/kids_mode_paywall_dialog.dart';
 import 'permissions_guide_screen.dart';
+import 'settings_trust_screen.dart';
 import 'study_zone_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -335,31 +336,57 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
               ),
             ],
           ),
-          IconButton(
-            icon: Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                color: _hasMissingPermissions
-                    ? const Color(0xFFF59E0B).withOpacity(0.15)
-                    : const Color(0xFF10B981).withOpacity(0.15),
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: _hasMissingPermissions
-                      ? const Color(0xFFF59E0B).withOpacity(0.5)
-                      : const Color(0xFF10B981).withOpacity(0.5),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                icon: Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: _hasMissingPermissions
+                        ? const Color(0xFFF59E0B).withOpacity(0.15)
+                        : const Color(0xFF10B981).withOpacity(0.15),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: _hasMissingPermissions
+                          ? const Color(0xFFF59E0B).withOpacity(0.5)
+                          : const Color(0xFF10B981).withOpacity(0.5),
+                    ),
+                  ),
+                  child: Icon(
+                    _hasMissingPermissions ? Icons.warning_amber_rounded : Icons.check_circle_outline_rounded,
+                    color: _hasMissingPermissions ? const Color(0xFFF59E0B) : const Color(0xFF10B981),
+                    size: 20,
+                  ),
                 ),
+                onPressed: () {
+                  Navigator.of(context)
+                      .push(MaterialPageRoute(builder: (_) => const PermissionsGuideScreen()))
+                      .then((_) => _loadData());
+                },
               ),
-              child: Icon(
-                _hasMissingPermissions ? Icons.warning_amber_rounded : Icons.check_circle_outline_rounded,
-                color: _hasMissingPermissions ? const Color(0xFFF59E0B) : const Color(0xFF10B981),
-                size: 20,
+              IconButton(
+                tooltip: 'Settings & Trust',
+                icon: Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: const Color(0xFFE2E8F0)),
+                  ),
+                  child: const Icon(
+                    Icons.settings_outlined,
+                    color: Color(0xFF0F172A),
+                    size: 20,
+                  ),
+                ),
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const SettingsTrustScreen()),
+                  );
+                },
               ),
-            ),
-            onPressed: () {
-              Navigator.of(context)
-                  .push(MaterialPageRoute(builder: (_) => const PermissionsGuideScreen()))
-                  .then((_) => _loadData());
-            },
+            ],
           ),
         ],
       ),

@@ -393,6 +393,55 @@ class MainActivity : FlutterActivity() {
                     result.success(Build.MANUFACTURER.lowercase())
                 }
 
+                "getAppVersionLabel" -> {
+                    try {
+                        val pInfo = packageManager.getPackageInfo(packageName, 0)
+                        val vCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                            pInfo.longVersionCode
+                        } else {
+                            @Suppress("DEPRECATION")
+                            pInfo.versionCode.toLong()
+                        }
+                        result.success("Version ${pInfo.versionName} ($vCode)")
+                    } catch (_: Exception) {
+                        result.success("Version 1.0.0")
+                    }
+                }
+
+                "openExternalUrl" -> {
+                    val url = call.argument<String>("url") ?: ""
+                    try {
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        }
+                        startActivity(intent)
+                        result.success(true)
+                    } catch (_: Exception) {
+                        result.success(false)
+                    }
+                }
+
+                "openSupportEmail" -> {
+                    val email = call.argument<String>("email") ?: "nkbhagatkar@gmail.com"
+                    val subject = call.argument<String>("subject") ?: "DoomsBlocker Support"
+                    val body = call.argument<String>("body") ?: ""
+                    try {
+                        val pInfo = packageManager.getPackageInfo(packageName, 0)
+                        val deviceInfo = "\n\n---\nApp: ${pInfo.versionName}\nDevice: ${Build.MANUFACTURER} ${Build.MODEL} (Android ${Build.VERSION.RELEASE})"
+                        val intent = Intent(Intent.ACTION_SENDTO).apply {
+                            data = Uri.parse("mailto:")
+                            putExtra(Intent.EXTRA_EMAIL, arrayOf(email))
+                            putExtra(Intent.EXTRA_SUBJECT, subject)
+                            putExtra(Intent.EXTRA_TEXT, "$body$deviceInfo")
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        }
+                        startActivity(intent)
+                        result.success(true)
+                    } catch (_: Exception) {
+                        result.success(false)
+                    }
+                }
+
                 "openBatteryOptimizationSettings" -> {
                     try {
                         val manufacturer = Build.MANUFACTURER.lowercase()

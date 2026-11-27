@@ -331,7 +331,28 @@ class _KidsModePaywallDialogState extends State<KidsModePaywallDialog> {
               ],
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF0F9FF),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: const Color(0xFFBAE6FD)),
+            ),
+            child: const Row(
+              children: [
+                Icon(Icons.account_balance_wallet_rounded, color: Color(0xFF0284C7), size: 18),
+                SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'UPI Tip: In Google Play Checkout, tap "Pay with UPI" to pay directly via BHIM, PhonePe, Paytm, or any bank UPI app.',
+                    style: TextStyle(fontSize: 11.5, color: Color(0xFF0369A1), height: 1.35, fontWeight: FontWeight.w500),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
 
           // Loading / Status Message
           if (_statusMessage != null) ...[

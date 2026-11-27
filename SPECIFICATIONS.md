@@ -453,3 +453,48 @@ ightarrow$ "Allow restricted settings" without manual searching.
 * **Pre-Existing & Newly Installed Games**: When `isAutoRestrictGamesEnabled == true`, both newly installed games and any pre-existing unexempted games already on the device (including those detected via Tiers 2–4) are automatically included in `restrictedApps` and surfaced in `GameLimitsScreen` under `"Games Only"`.
 * **Manual Exemption Persistence**: Toggling any game OFF in `GameLimitsScreen` removes its package from `restrictedApps` and records it in `prefs.exemptedGames`, ensuring it stays unlocked permanently until manually re-enabled.
 * **Zero Notification Spam & UI Control**: Auto-restriction runs silently in the background with no push alerts, governed by a visible `"Auto-Restrict New & Installed Games"` switch inside `GameLimitsScreen`.
+
+---
+
+## 21. Settings & Trust Hub, Privacy Corner & Legal Suite
+
+### 21.1 Settings & Trust Hub (`SettingsTrustScreen`)
+* **Dashboard Entry Point**: Accessible from the top-right Settings icon in `DashboardScreen`'s glass app bar without requiring Parent PIN entry (read-only trust and support pages).
+* **Silver-White Visual Consistency**: Uses DoomsBlocker's `#F8FAFC` Silver-White surface, rounded `#FFFFFF` cards with subtle `#E2E8F0` borders, and bottom safe-area navigation padding.
+* **Core Menu Sections**:
+  1. **Trust & Safety**:
+     * **Privacy Corner (`PrivacyCornerScreen`)**: Plain-language breakdown of 100% on-device storage (zero cloud tracking/analytics), Banking & UPI Immunity (Invariant 6: strict zero-touch exclusion of GPay, BHIM, PhonePe, Paytm, and PINs), and exact Accessibility / Usage Access scope.
+  2. **Support & Growth**:
+     * **Contact Us / Send Feedback**: Launches pre-filled `mailto:nkbhagatkar@gmail.com` intent with dynamic app version and Android device metadata.
+     * **Share DoomsBlocker**: Invokes native `share_plus` sheet with Play Store link (`https://play.google.com/store/apps/details?id=com.doomsblocker.app`).
+     * **Rate us on Play Store**: Opens the Play Store listing (`https://play.google.com/store/apps/details?id=com.doomsblocker.app`).
+  3. **Legal (`LegalHubScreen`)**:
+     * **Terms of Use**: Native offline-readable usage terms.
+     * **Privacy Policy**: Native offline-readable policy detailing local-only data handling and privacy contact (`nkbhagatkar@gmail.com`).
+     * **Payment Policy**: Native offline-readable billing terms aligned with **Invariant 7** (Adult Focus Mode & Library Study Zone 100% free; Kids Mode 9-day free trial + ₹9.00/year prepaid pass `doomsblocker_kids_annual_9inr` with zero auto-debit mandate via Google Play Billing).
+  4. **Dynamic Version Footer**: Displays the live app `versionName` and `versionCode` retrieved dynamically from `PackageManager`.
+* **Deferred Scope**: `Our Mission` (founder photo & goal card) is deferred until founder media assets and copy are provided.
+
+---
+
+## 22. Upfront Google Account Gate & Cloud Trial Ledger (Firebase Free Spark Tier)
+
+### 22.1 Upfront Google Account Gate
+* **First-Launch Entry**: On fresh install (when `!AuthService.isSignedIn`), the app presents the **Google Account Gate** (`WelcomeSignInScreen`) as the very first screen before `OnboardingSetupScreen` (permissions & Parent PIN) and `DashboardScreen`.
+* **Google-Only Provider**: Supports **Google Sign-In** only (no Instagram login; Meta deprecated consumer Basic Display login).
+* **Zero Test Bypass in Release**: `AuthService.signInWithGoogle()` must **never** fall back to `simulateTestUserLogin()` in release builds (`kReleaseMode`); real Google authentication is required.
+* **Sign Out & Account Switching**: `SettingsTrustScreen` displays the signed-in Google email and provides a **Sign Out** action that signs out of Google/Firebase and returns to `WelcomeSignInScreen`.
+* **In-App Account & Data Deletion**: `SettingsTrustScreen` provides **Delete Account & Cloud Data** (`AuthService.deleteAccountAndData()`), permanently deleting the user's `users/{uid}` Firestore document and Firebase Auth account in compliance with Google Play's App Account Deletion policy.
+
+### 22.2 Cloud Trial Ledger (9-Day Trial + Prepaid ₹9/Year Pass)
+* **Free Spark Tier Architecture**: Uses Firebase Auth + Cloud Firestore (`users/{uid}`) on the ₹0/month Spark Plan (no credit card required).
+* **Cross-Uninstall Trial Persistence**:
+  * On first Google Sign-In for a given account, Firestore records `trialStartedAt = FieldValue.serverTimestamp()` (only if the document does not already exist).
+  * On subsequent logins (including after app uninstall & reinstall), `SubscriptionService` reads `trialStartedAt` from Firestore and computes `trialDaysRemaining` against current time, preventing uninstall-reinstall trial resets.
+* **Prepaid Pass Preserved (Invariant 7)**: Kids Mode continues to use the **₹9.00/year Prepaid Pass** (`doomsblocker_kids_annual_9inr`, zero auto-debit mandate) via Google Play Billing once the 9-day trial expires.
+
+---
+
+## 23. Priority-Gated Force Update & Staged Rollout Invariant
+* **Priority-Gated Immediate Update**: `InAppUpdateService.checkForImmediateUpdate()` enforces a non-dismissible blocking update **only** when Google Play `updatePriority >= 4` and `isImmediateAllowed == true`. Normal releases (`priority < 4`) present a dismissible soft update dialog (`Later` / `Update Now`) so users are never stranded if a rollout is halted.
+* **Two-Stage Release Gate**: Every new release is verified on **Internal Testing** first before promoting to staged percentage rollouts (`10% -> 50% -> 100%`) in Closed Testing / Production.

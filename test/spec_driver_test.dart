@@ -2001,4 +2001,91 @@ void main() {
       expect(uiCode, contains('ALLOWED'));
     });
   });
+
+  group('SPEC 24: Settings & Trust Hub, Privacy Corner & Legal Suite', () {
+    test('Verify SettingsTrustScreen, PrivacyCornerScreen, LegalHubScreen, Dashboard wiring & NativeBridge support', () {
+      final settingsFile = File('lib/screens/settings_trust_screen.dart');
+      expect(settingsFile.existsSync(), isTrue);
+      final settingsCode = settingsFile.readAsStringSync();
+      expect(settingsCode, contains('Privacy Corner'));
+      expect(settingsCode, contains('Send Feedback'));
+      expect(settingsCode, contains('Share DoomsBlocker with a friend'));
+      expect(settingsCode, contains('Rate us on Play Store'));
+      expect(settingsCode, contains('Legal'));
+      expect(settingsCode, contains('nkbhagatkar@gmail.com'));
+      expect(settingsCode, contains('com.doomsblocker.app'));
+      expect(settingsCode, contains('getAppVersionLabel'));
+
+      final privacyFile = File('lib/screens/privacy_corner_screen.dart');
+      expect(privacyFile.existsSync(), isTrue);
+      final privacyCode = privacyFile.readAsStringSync();
+      expect(privacyCode, contains('100% On-Device Focus & Minimal Account Sync'));
+      expect(privacyCode, contains('Banking & UPI Immunity'));
+      expect(privacyCode, contains('Why Permissions Are Used'));
+
+      final legalFile = File('lib/screens/legal_hub_screen.dart');
+      expect(legalFile.existsSync(), isTrue);
+      final legalCode = legalFile.readAsStringSync();
+      expect(legalCode, contains('Terms of Use'));
+      expect(legalCode, contains('Privacy Policy'));
+      expect(legalCode, contains('Payment Policy'));
+      expect(legalCode, contains('doomsblocker_kids_annual_9inr'));
+
+      final dashCode = File('lib/screens/dashboard_screen.dart').readAsStringSync();
+      expect(dashCode, contains('SettingsTrustScreen'));
+
+      final mainCode = File('android/app/src/main/kotlin/com/doomsblocker/app/MainActivity.kt').readAsStringSync();
+      expect(mainCode, contains('"getAppVersionLabel"'));
+      expect(mainCode, contains('"openExternalUrl"'));
+      expect(mainCode, contains('"openSupportEmail"'));
+
+      final bridgeCode = File('lib/services/native_bridge.dart').readAsStringSync();
+      expect(bridgeCode, contains('getAppVersionLabel'));
+      expect(bridgeCode, contains('openExternalUrl'));
+      expect(bridgeCode, contains('openSupportEmail'));
+    });
+  });
+
+  group('SPEC 25: Upfront Google Account Gate & Cloud Trial Ledger', () {
+    test('Verify WelcomeSignInScreen, AuthService Firebase integration, Cloud Trial Ledger, and Sign Out', () {
+      final welcomeFile = File('lib/screens/welcome_signin_screen.dart');
+      expect(welcomeFile.existsSync(), isTrue);
+      final welcomeCode = welcomeFile.readAsStringSync();
+      expect(welcomeCode, contains('Continue with Google'));
+      expect(welcomeCode, contains('syncCloudTrialForUser'));
+
+      final authCode = File('lib/services/auth_service.dart').readAsStringSync();
+      expect(authCode, contains('FirebaseAuth.instance'));
+      expect(authCode, contains('if (kReleaseMode)'));
+      expect(authCode, isNot(contains('simulateTestUserLogin')));
+
+      final subCode = File('lib/services/subscription_service.dart').readAsStringSync();
+      expect(subCode, contains('syncCloudTrialForUser'));
+      expect(subCode, contains('FirebaseFirestore.instance'));
+      expect(subCode, contains('trialStartedAt'));
+
+      final mainCode = File('lib/main.dart').readAsStringSync();
+      expect(mainCode, contains('Firebase.initializeApp'));
+      expect(mainCode, contains('WelcomeSignInScreen'));
+      expect(mainCode, contains('AuthService().isSignedIn'));
+
+      final settingsCode = File('lib/screens/settings_trust_screen.dart').readAsStringSync();
+      expect(settingsCode, contains('Sign Out'));
+      expect(settingsCode, contains('AuthService().signOut'));
+      expect(settingsCode, contains('Delete Account & Cloud Data'));
+      expect(settingsCode, contains('deleteAccountAndData'));
+    });
+  });
+
+  group('SPEC 26: Priority-Gated Force Update & Official Google Button', () {
+    test('Verify InAppUpdateService gates immediate update on priority >= 4 and WelcomeSignInScreen uses Google branding', () {
+      final updateCode = File('lib/services/in_app_update_service.dart').readAsStringSync();
+      expect(updateCode, contains('priority >= 4'));
+      expect(updateCode, contains('_showSoftUpdateModal'));
+
+      final welcomeCode = File('lib/screens/welcome_signin_screen.dart').readAsStringSync();
+      expect(welcomeCode, contains('_GoogleLogoPainter'));
+      expect(welcomeCode, contains('Your attention is your superpower'));
+    });
+  });
 }

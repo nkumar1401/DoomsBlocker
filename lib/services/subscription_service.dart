@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'auth_service.dart';
 import 'native_bridge.dart';
 
 /// Manages Kids Mode 9-day trial, Google Play Billing (₹9/year prepaid pass), and test simulations.
@@ -41,7 +43,7 @@ class SubscriptionService {
 
   /// Days remaining in the 9-day trial (0 to 9)
   int get trialDaysRemaining {
-    if (_trialInstalledAt == 0) return 9;
+    if (_trialInstalledAt == 0) return 0;
     final now = DateTime.now().millisecondsSinceEpoch;
     final elapsedMillis = now - _trialInstalledAt;
     final elapsedDays = (elapsedMillis / (1000 * 60 * 60 * 24)).floor();
@@ -84,15 +86,66 @@ class SubscriptionService {
   Future<void> init() async {
     final prefs = await SharedPreferences.getInstance();
     _trialInstalledAt = prefs.getInt(_keyTrialInstalledAt) ?? 0;
-    if (_trialInstalledAt == 0) {
-      _trialInstalledAt = DateTime.now().millisecondsSinceEpoch;
-      await prefs.setInt(_keyTrialInstalledAt, _trialInstalledAt);
-    }
-
     _subscriptionExpiresAt = prefs.getInt(_keySubscriptionExpiresAt) ?? 0;
     _purchasedEmail = prefs.getString(_keyLastPurchasedEmail);
 
+    final auth = AuthService();
+    if (auth.isSignedIn && auth.currentUserUid != null && auth.currentUserEmail != null) {
+      await syncCloudTrialForUser(
+        uid: auth.currentUserUid!,
+        email: auth.currentUserEmail!,
+      );
+    }
+
     _initIAP();
+  }
+
+  /// Syncs the per-account 9-day trial start timestamp from Cloud Firestore
+  /// so uninstalling and reinstalling never resets the 9-day trial clock.
+  Future<void> syncCloudTrialForUser({
+    required String uid,
+    required String email,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    try {
+      final docRef = FirebaseFirestore.instance.collection('users').doc(uid);
+      final snap = await docRef.get();
+
+      int? cloudTrialStartMillis;
+      if (snap.exists) {
+        final data = snap.data();
+        final raw = data?['trialStartedAt'];
+        if (raw is Timestamp) {
+          cloudTrialStartMillis = raw.millisecondsSinceEpoch;
+        } else if (raw is int) {
+          cloudTrialStartMillis = raw;
+        }
+      }
+
+      if (cloudTrialStartMillis == null) {
+        final nowMillis = DateTime.now().millisecondsSinceEpoch;
+        await docRef.set({
+          'email': email,
+          'trialStartedAt': FieldValue.serverTimestamp(),
+          'createdAt': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true));
+
+        final refreshed = await docRef.get();
+        final refreshedRaw = refreshed.data()?['trialStartedAt'];
+        cloudTrialStartMillis = refreshedRaw is Timestamp
+            ? refreshedRaw.millisecondsSinceEpoch
+            : nowMillis;
+      }
+
+      _trialInstalledAt = cloudTrialStartMillis;
+      await prefs.setInt(_keyTrialInstalledAt, _trialInstalledAt);
+      _statusController.add(canAccessKidsMode);
+    } catch (e) {
+      debugPrint('[SubscriptionService] Cloud trial sync failed: $e');
+      if (_trialInstalledAt == 0) {
+        _trialInstalledAt = prefs.getInt(_keyTrialInstalledAt) ?? 0;
+      }
+    }
   }
 
   void _initIAP() {

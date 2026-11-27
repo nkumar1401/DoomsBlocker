@@ -1,7 +1,9 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/onboarding_setup_screen.dart';
+import 'screens/welcome_signin_screen.dart';
 import 'services/native_bridge.dart';
 import 'services/notification_update_service.dart';
 import 'services/auth_service.dart';
@@ -9,6 +11,11 @@ import 'services/subscription_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  try {
+    await Firebase.initializeApp();
+  } catch (e) {
+    debugPrint('[Main] Firebase init error: $e');
+  }
   await NotificationUpdateService.instance.initialize();
   await AuthService().init();
   await SubscriptionService().init();
@@ -92,6 +99,10 @@ class _AppGatewayScreenState extends State<AppGatewayScreen> {
           child: CircularProgressIndicator(color: Color(0xFF06B6D4)),
         ),
       );
+    }
+
+    if (!AuthService().isSignedIn) {
+      return const WelcomeSignInScreen();
     }
 
     if (_needsSetup) {

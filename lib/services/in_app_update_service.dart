@@ -7,10 +7,12 @@ class InAppUpdateService {
 
   bool _isChecking = false;
   bool _isUpdateMandatory = false;
+  bool _softPromptShownThisSession = false;
 
   bool get isUpdateMandatory => _isUpdateMandatory;
 
-  /// Check Google Play for immediate force-update on launch or resume
+  /// Check Google Play for updates on launch or resume.
+  /// Only priority >= 4 triggers a non-dismissible Immediate Force Update.
   Future<void> checkForImmediateUpdate(BuildContext context) async {
     if (_isChecking) return;
     _isChecking = true;
@@ -19,15 +21,18 @@ class InAppUpdateService {
       final info = await NativeBridge.checkInAppUpdate();
       final hasUpdate = info['hasUpdate'] as bool? ?? false;
       final isImmediateAllowed = info['isImmediateAllowed'] as bool? ?? false;
+      final priority = info['priority'] as int? ?? 0;
 
-      if (hasUpdate && isImmediateAllowed) {
+      if (hasUpdate && isImmediateAllowed && priority >= 4) {
         _isUpdateMandatory = true;
-        // Attempt native Google Play immediate update sheet
         final started = await NativeBridge.startImmediateUpdate();
         if (!started && context.mounted) {
-          // If Google Play sheet did not take over, show in-app blocking barrier
           _showBlockingUpdateModal(context);
         }
+      } else if (hasUpdate && !_softPromptShownThisSession && context.mounted) {
+        _isUpdateMandatory = false;
+        _softPromptShownThisSession = true;
+        _showSoftUpdateModal(context);
       } else {
         _isUpdateMandatory = false;
       }
@@ -36,6 +41,51 @@ class InAppUpdateService {
     } finally {
       _isChecking = false;
     }
+  }
+
+  void _showSoftUpdateModal(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Row(
+          children: [
+            Icon(Icons.system_update_rounded, color: Color(0xFF06B6D4), size: 26),
+            SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                'Update Available',
+                style: TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.bold, fontSize: 18),
+              ),
+            ),
+          ],
+        ),
+        content: const Text(
+          'A newer version of DoomsBlocker is available on Google Play with improvements and fixes.',
+          style: TextStyle(color: Color(0xFF475569), fontSize: 13.5, height: 1.45),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Later', style: TextStyle(color: Color(0xFF64748B))),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF06B6D4),
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+            onPressed: () async {
+              Navigator.of(ctx).pop();
+              await NativeBridge.startImmediateUpdate();
+            },
+            child: const Text('Update Now', style: TextStyle(fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
   }
 
   void _showBlockingUpdateModal(BuildContext context) {
