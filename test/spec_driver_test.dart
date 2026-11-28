@@ -2088,4 +2088,50 @@ void main() {
       expect(welcomeCode, contains('Your attention is your superpower'));
     });
   });
+
+  group('SPEC 27: Google Pay-Safe Onboarding (Optional Accessibility)', () {
+    test('Verify AppGatewayScreen, OnboardingSetupScreen, and DashboardScreen do not require Accessibility to proceed', () {
+      final mainCode = File('lib/main.dart').readAsStringSync();
+      expect(mainCode, contains("perms['overlay']"));
+      expect(mainCode, contains("perms['usageStats']"));
+
+      final onboardingCode = File('lib/screens/onboarding_setup_screen.dart').readAsStringSync();
+      expect(onboardingCode, isNot(contains('Accessibility Service')));
+      expect(onboardingCode, isNot(contains('Google Pay users')));
+
+      final permsCode = File('lib/screens/permissions_guide_screen.dart').readAsStringSync();
+      expect(permsCode, isNot(contains('1. Accessibility Service')));
+
+      final dashCode = File('lib/screens/dashboard_screen.dart').readAsStringSync();
+      expect(dashCode, contains("!(_permissions['overlay'] ?? false)"));
+      expect(dashCode, contains("!(_permissions['usageStats'] ?? false)"));
+    });
+  });
+
+  group('SPEC 28: Kids Mode Uninstall Protection & 2-Tier Forgot-PIN Recovery', () {
+    test('Verify DeviceAdminReceiver, Manifest registration, KidsModeScreen toggle & 2-Tier Forgot-PIN', () {
+      final adminReceiver = File('android/app/src/main/kotlin/com/doomsblocker/app/DoomsDeviceAdminReceiver.kt');
+      expect(adminReceiver.existsSync(), isTrue);
+      expect(adminReceiver.readAsStringSync(), contains('DeviceAdminReceiver'));
+
+      final manifestCode = File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
+      expect(manifestCode, contains('BIND_DEVICE_ADMIN'));
+      expect(manifestCode, contains('DoomsDeviceAdminReceiver'));
+
+      final kidsCode = File('lib/screens/kids_mode_screen.dart').readAsStringSync();
+      expect(kidsCode, contains('Uninstall Protection'));
+      expect(kidsCode, contains('requestDeviceAdmin'));
+      expect(kidsCode, contains('removeDeviceAdmin'));
+
+      final mainCode = File('android/app/src/main/kotlin/com/doomsblocker/app/MainActivity.kt').readAsStringSync();
+      expect(mainCode, contains('"isDeviceSecure"'));
+      expect(mainCode, contains('"isDeviceAdminActive"'));
+      expect(mainCode, contains('"requestDeviceAdmin"'));
+      expect(mainCode, contains('"removeDeviceAdmin"'));
+
+      final pinCode = File('lib/widgets/pin_dialog.dart').readAsStringSync();
+      expect(pinCode, contains('isDeviceSecure'));
+      expect(pinCode, contains('verifyRegisteredGoogleAccount'));
+    });
+  });
 }

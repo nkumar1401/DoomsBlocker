@@ -16,10 +16,11 @@ class KidsModeScreen extends StatefulWidget {
   State<KidsModeScreen> createState() => _KidsModeScreenState();
 }
 
-class _KidsModeScreenState extends State<KidsModeScreen> {
+class _KidsModeScreenState extends State<KidsModeScreen> with WidgetsBindingObserver {
   final SubscriptionService _subscriptionService = SubscriptionService();
 
   bool _isEnabled = false;
+  bool _isDeviceAdminActive = false;
   bool _isLoading = true;
   int _shortsLimitMinutes = 20;
   int _lockDurationMinutes = 30;
@@ -30,17 +31,40 @@ class _KidsModeScreenState extends State<KidsModeScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _load();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _refreshDeviceAdmin();
+    }
+  }
+
+  Future<void> _refreshDeviceAdmin() async {
+    final active = await NativeBridge.isDeviceAdminActive();
+    if (mounted) {
+      setState(() => _isDeviceAdminActive = active);
+    }
   }
 
   Future<void> _load() async {
     final data = await NativeBridge.getDashboardData();
+    final adminActive = await NativeBridge.isDeviceAdminActive();
     await _subscriptionService.init();
     await _subscriptionService.checkAndTriggerExpiryNotifications();
 
     if (mounted) {
       setState(() {
         _isEnabled = data.isKidsModeEnabled;
+        _isDeviceAdminActive = adminActive;
         _shortsLimitMinutes = data.shortsLimitMinutes;
         _lockDurationMinutes = data.shortsLockDurationMinutes;
         _gameLimitMinutes = data.gameLimitMinutes;
@@ -274,9 +298,39 @@ class _KidsModeScreenState extends State<KidsModeScreen> {
                   badge: 'Change PIN',
                   onTap: _changePin,
                 ),
+                const SizedBox(height: 10),
+
+                // Rule 5: Uninstall Protection (Device Admin)
+                _buildInteractiveRuleItem(
+                  icon: Icons.admin_panel_settings_rounded,
+                  color: _isDeviceAdminActive ? const Color(0xFF10B981) : const Color(0xFF6366F1),
+                  title: _isDeviceAdminActive
+                      ? 'Uninstall Protection: Active'
+                      : 'Uninstall Protection (Device Admin)',
+                  description: _isDeviceAdminActive
+                      ? 'App uninstallation is blocked on this phone. Tap to disable (requires Parent PIN).'
+                      : 'Prevents children from uninstalling DoomsBlocker without your 4-digit Parent PIN.',
+                  badge: _isDeviceAdminActive ? 'Disable' : 'Enable',
+                  onTap: _toggleUninstallProtection,
+                ),
               ],
             ),
     );
+  }
+
+  Future<void> _toggleUninstallProtection() async {
+    if (_isDeviceAdminActive) {
+      final pinOk = await PinDialog.show(
+        context,
+        title: 'Disable Uninstall Protection',
+        description: 'Enter your 4-digit Parent PIN to allow uninstalling DoomsBlocker.',
+      );
+      if (!pinOk) return;
+      await NativeBridge.removeDeviceAdmin();
+      await _refreshDeviceAdmin();
+    } else {
+      await NativeBridge.requestDeviceAdmin();
+    }
   }
 
   Widget _buildSubscriptionStatusBanner() {

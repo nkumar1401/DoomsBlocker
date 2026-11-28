@@ -335,9 +335,45 @@ class NativeBridge {
       return false;
     }
   }
+  static Future<bool> isDeviceSecure() async {
+    try {
+      final res = await _channel.invokeMethod<bool>('isDeviceSecure');
+      return res ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
   static Future<bool> authenticateDeviceOwner() async {
     try {
       final res = await _channel.invokeMethod<bool>('authenticateDeviceOwner');
+      return res ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<bool> isDeviceAdminActive() async {
+    try {
+      final res = await _channel.invokeMethod<bool>('isDeviceAdminActive');
+      return res ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<bool> requestDeviceAdmin() async {
+    try {
+      final res = await _channel.invokeMethod<bool>('requestDeviceAdmin');
+      return res ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<bool> removeDeviceAdmin() async {
+    try {
+      final res = await _channel.invokeMethod<bool>('removeDeviceAdmin');
       return res ?? false;
     } catch (_) {
       return false;

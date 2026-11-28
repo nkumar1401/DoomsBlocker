@@ -498,3 +498,18 @@ ightarrow$ "Allow restricted settings" without manual searching.
 ## 23. Priority-Gated Force Update & Staged Rollout Invariant
 * **Priority-Gated Immediate Update**: `InAppUpdateService.checkForImmediateUpdate()` enforces a non-dismissible blocking update **only** when Google Play `updatePriority >= 4` and `isImmediateAllowed == true`. Normal releases (`priority < 4`) present a dismissible soft update dialog (`Later` / `Update Now`) so users are never stranded if a rollout is halted.
 * **Two-Stage Release Gate**: Every new release is verified on **Internal Testing** first before promoting to staged percentage rollouts (`10% -> 50% -> 100%`) in Closed Testing / Production.
+
+---
+
+## 24. Google Pay-Safe Onboarding (Optional Accessibility Invariant)
+* **GPay-Safe Core Gate**: `AppGatewayScreen`, `OnboardingSetupScreen`, and `DashboardScreen` require only `overlay` and `usageStats` permissions (plus Parent PIN) to enter and operate the Dashboard.
+* **Optional Accessibility**: `Accessibility Service` is presented as **Optional** during setup so Google Pay users (and Closed Testing testers) can keep Accessibility OFF without GPay payment blocks, while `AppMonitorForegroundService` (`UsageStats`) enforces game limits, newly installed Play Store games, Kids Mode social media blocks, Study Zone, and daily YouTube app limits.
+* **Zero Accessibility Prompts in Closed Testing**: `OnboardingSetupScreen` and `PermissionsGuideScreen` hide Accessibility prompts during Closed Testing so no tester can accidentally trigger Google Pay blocks.
+
+---
+
+## 25. Kids Mode Uninstall Protection & 2-Tier Forgot-PIN Recovery
+* **Device Admin Uninstall Protection**: `DoomsDeviceAdminReceiver` (`BIND_DEVICE_ADMIN`) prevents children from uninstalling DoomsBlocker while enabled in `KidsModeScreen`. Deactivating Uninstall Protection inside `KidsModeScreen` strictly requires Parent PIN verification (`PinDialog.show`).
+* **2-Tier Forgot-PIN Recovery (`PinDialog` + `MainActivity`)**:
+  1. **Device Lock Present (`KeyguardManager.isDeviceSecure == true`)**: Verifies Parent identity via phone screen lock / biometrics (`authenticateDeviceOwner()`).
+  2. **No Screen Lock (`isDeviceSecure == false`)**: Never auto-grants PIN reset; requires re-authenticating with the **registered Google account** (`AuthService.verifyRegisteredGoogleAccount()`) matching `currentUserEmail`.

@@ -94,7 +94,6 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
   }
 
   bool get _hasMissingPermissions =>
-      !(_permissions['accessibility'] ?? false) ||
       !(_permissions['overlay'] ?? false) ||
       !(_permissions['usageStats'] ?? false);
 

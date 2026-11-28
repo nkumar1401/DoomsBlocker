@@ -108,10 +108,7 @@ class _PermissionsGuideScreenState extends State<PermissionsGuideScreen> with Wi
 
   Widget build(BuildContext context) {
 
-    final allGranted = (_permissions['accessibility'] ?? false) &&
-
-        (_permissions['overlay'] ?? false) &&
-
+    final allGranted = (_permissions['overlay'] ?? false) &&
         (_permissions['usageStats'] ?? false);
 
 
@@ -236,78 +233,28 @@ class _PermissionsGuideScreenState extends State<PermissionsGuideScreen> with Wi
 
                 const SizedBox(height: 16),
 
-
-
-                // 1. Accessibility Service Permission
-
+                // 1. Display Over Other Apps (Overlay)
                 _buildPermissionCard(
-
-                  icon: Icons.accessibility_new_rounded,
-
-                  title: '1. Accessibility Service',
-
-                  description:
-
-                      'Allows DoomsBlocker to detect when YouTube Shorts starts scrolling and inspect channel names to block restricted channels.\n(Keep "Shortcut" OFF to avoid screen icons)',
-
-                  isGranted: _permissions['accessibility'] ?? false,
-
-                  actionLabel: 'View Guide & Enable',
-
-                  onTap: () => AccessibilityGuideDialog.show(context, manufacturer: _manufacturer),
-
-                ),
-
-
-
-                const SizedBox(height: 14),
-
-
-
-                // 2. Display Over Other Apps (Overlay)
-
-                _buildPermissionCard(
-
                   icon: Icons.layers_outlined,
-
-                  title: '2. Display Over Other Apps',
-
+                  title: '1. Display Over Other Apps',
                   description:
-
                       'Allows DoomsBlocker to display the fullscreen lock countdown over YouTube and games when limits are reached.',
-
                   isGranted: _permissions['overlay'] ?? false,
-
                   actionLabel: 'Allow Overlay',
-
                   onTap: () => NativeBridge.openOverlaySettings(),
-
                 ),
-
-
 
                 const SizedBox(height: 14),
 
-
-
-                // 3. Usage Stats Access
-
+                // 2. Usage Stats Access
                 _buildPermissionCard(
-
                   icon: Icons.bar_chart_rounded,
-
-                  title: '3. Usage Access (Screen Time)',
-
+                  title: '2. Usage Access (Screen Time)',
                   description:
-
                       'Allows DoomsBlocker to measure exact minutes spent inside marked games and YouTube apps.',
-
                   isGranted: _permissions['usageStats'] ?? false,
-
                   actionLabel: 'Grant Access',
-
                   onTap: () => NativeBridge.openUsageStatsSettings(),
-
                 ),
 
 

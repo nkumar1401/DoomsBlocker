@@ -58,7 +58,6 @@ class _OnboardingSetupScreenState extends State<OnboardingSetupScreen> with Widg
   }
 
   bool get _allPermissionsGranted =>
-      (_permissions['accessibility'] ?? false) &&
       (_permissions['overlay'] ?? false) &&
       (_permissions['usageStats'] ?? false);
 
@@ -193,25 +192,7 @@ class _OnboardingSetupScreenState extends State<OnboardingSetupScreen> with Widg
                   _buildSectionHeader('STEP 2: GRANT ESSENTIAL PERMISSIONS'),
                   const SizedBox(height: 10),
 
-                  // 1. Accessibility Service
-                  _buildCard(
-                    icon: (_permissions['accessibility'] ?? false)
-                        ? Icons.check_circle_rounded
-                        : Icons.accessibility_new_rounded,
-                    iconColor: (_permissions['accessibility'] ?? false)
-                        ? const Color(0xFF10B981)
-                        : const Color(0xFF06B6D4),
-                    title: 'Accessibility Service',
-                    subtitle: 'Detects YouTube Shorts and blocks doomscrolling.\n(Tap for quick 1-tap setup guide)', 
-                    actionButton: _buildPermissionButton(
-                      isGranted: _permissions['accessibility'] ?? false,
-                      onTap: () => AccessibilityGuideDialog.show(context, manufacturer: _manufacturer),
-                    ),
-                  ),
-
-                  const SizedBox(height: 10),
-
-                  // 2. Display Over Other Apps
+                  // 1. Display Over Other Apps
                   _buildCard(
                     icon: (_permissions['overlay'] ?? false)
                         ? Icons.check_circle_rounded

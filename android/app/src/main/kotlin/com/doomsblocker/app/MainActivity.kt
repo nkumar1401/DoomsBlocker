@@ -269,6 +269,11 @@ class MainActivity : FlutterActivity() {
                     result.success(prefs.isPinSet && pin == prefs.parentPin)
                 }
 
+                "isDeviceSecure" -> {
+                    val keyguardManager = getSystemService(Context.KEYGUARD_SERVICE) as android.app.KeyguardManager
+                    result.success(keyguardManager.isDeviceSecure)
+                }
+
                 "authenticateDeviceOwner" -> {
                     val keyguardManager = getSystemService(Context.KEYGUARD_SERVICE) as android.app.KeyguardManager
                     if (keyguardManager.isDeviceSecure) {
@@ -286,8 +291,44 @@ class MainActivity : FlutterActivity() {
                             result.success(false)
                         }
                     } else {
-                        // Device has no screen lock, allow fallback
+                        // Device has no screen lock; require registered Google account verification in Flutter
+                        result.success(false)
+                    }
+                }
+
+                "isDeviceAdminActive" -> {
+                    val dpm = getSystemService(Context.DEVICE_POLICY_SERVICE) as android.app.admin.DevicePolicyManager
+                    val adminComponent = android.content.ComponentName(this, DoomsDeviceAdminReceiver::class.java)
+                    result.success(dpm.isAdminActive(adminComponent))
+                }
+
+                "requestDeviceAdmin" -> {
+                    try {
+                        val adminComponent = android.content.ComponentName(this, DoomsDeviceAdminReceiver::class.java)
+                        val intent = Intent(android.app.admin.DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN).apply {
+                            putExtra(android.app.admin.DevicePolicyManager.EXTRA_DEVICE_ADMIN, adminComponent)
+                            putExtra(
+                                android.app.admin.DevicePolicyManager.EXTRA_ADD_EXPLANATION,
+                                "Prevents children from uninstalling DoomsBlocker without your 4-digit Parent PIN."
+                            )
+                        }
+                        startActivity(intent)
                         result.success(true)
+                    } catch (e: Exception) {
+                        result.success(false)
+                    }
+                }
+
+                "removeDeviceAdmin" -> {
+                    try {
+                        val dpm = getSystemService(Context.DEVICE_POLICY_SERVICE) as android.app.admin.DevicePolicyManager
+                        val adminComponent = android.content.ComponentName(this, DoomsDeviceAdminReceiver::class.java)
+                        if (dpm.isAdminActive(adminComponent)) {
+                            dpm.removeActiveAdmin(adminComponent)
+                        }
+                        result.success(true)
+                    } catch (e: Exception) {
+                        result.success(false)
                     }
                 }
 

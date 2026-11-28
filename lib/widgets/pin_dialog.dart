@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/auth_service.dart';
 import '../services/native_bridge.dart';
 import 'create_pin_dialog.dart';
 
@@ -88,24 +89,73 @@ class _PinDialogState extends State<PinDialog> {
   }
 
   Future<void> _handleForgotPin() async {
-    final verified = await NativeBridge.authenticateDeviceOwner();
+    final hasScreenLock = await NativeBridge.isDeviceSecure();
+    if (!mounted) return;
+
+    bool verified = false;
+    if (hasScreenLock) {
+      verified = await NativeBridge.authenticateDeviceOwner();
+    } else {
+      final registeredEmail = AuthService().currentUserEmail ?? 'your registered Gmail';
+      final proceed = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          title: const Text(
+            'Verify with Google Account',
+            style: TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.bold),
+          ),
+          content: Text(
+            'This phone has no screen lock. Sign in with $registeredEmail to verify your Parent identity and reset the PIN.',
+            style: const TextStyle(color: Color(0xFF475569), fontSize: 13.5, height: 1.45),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: const Text('Cancel', style: TextStyle(color: Color(0xFF64748B))),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF06B6D4),
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: const Text('Verify Gmail'),
+            ),
+          ],
+        ),
+      );
+      if (proceed == true && mounted) {
+        verified = await AuthService().verifyRegisteredGoogleAccount();
+      }
+    }
+
     if (!mounted) return;
 
     if (verified) {
       final created = await CreatePinDialog.show(context, isUpdating: true);
       if (created && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('PIN successfully reset using your phone security!'),
-            backgroundColor: Color(0xFF10B981),
+          SnackBar(
+            content: Text(
+              hasScreenLock
+                  ? 'PIN successfully reset using your phone security!'
+                  : 'PIN successfully reset via your registered Google account!',
+            ),
+            backgroundColor: const Color(0xFF10B981),
           ),
         );
         Navigator.of(context).pop(widget.returnPin ? null : true);
       }
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Device authentication was not completed.'),
+        SnackBar(
+          content: Text(
+            hasScreenLock
+                ? 'Device authentication was not completed.'
+                : 'Google verification failed or did not match the registered account.',
+          ),
           backgroundColor: Colors.red,
         ),
       );

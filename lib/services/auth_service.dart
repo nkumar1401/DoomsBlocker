@@ -110,6 +110,24 @@ class AuthService {
     }
   }
 
+  /// Verifies the currently registered Google account for Forgot-PIN recovery
+  /// on devices that have no screen lock.
+  Future<bool> verifyRegisteredGoogleAccount() async {
+    final expectedEmail = _currentUserEmail;
+    if (expectedEmail == null || expectedEmail.isEmpty) {
+      return false;
+    }
+    try {
+      await _googleSignIn.signOut();
+      final account = await _googleSignIn.signIn();
+      if (account == null) return false;
+      return account.email.toLowerCase() == expectedEmail.toLowerCase();
+    } catch (e) {
+      _lastError = 'Google verification error: $e';
+      return false;
+    }
+  }
+
   /// Signs out of Google and Firebase and clears cached session state
   Future<void> signOut() async {
     try {

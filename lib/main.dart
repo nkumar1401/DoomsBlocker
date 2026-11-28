@@ -78,8 +78,7 @@ class _AppGatewayScreenState extends State<AppGatewayScreen> {
   Future<void> _checkSetup() async {
     final isPinSet = await NativeBridge.isPinSet();
     final perms = await NativeBridge.checkPermissions();
-    final allPerms = (perms['accessibility'] ?? false) &&
-                     (perms['overlay'] ?? false) &&
+    final allPerms = (perms['overlay'] ?? false) &&
                      (perms['usageStats'] ?? false);
 
     if (mounted) {
