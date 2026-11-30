@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/installed_app_model.dart';
 import '../services/native_bridge.dart';
+import '../widgets/duration_picker_dialog.dart';
 
 class GameLimitsScreen extends StatefulWidget {
   const GameLimitsScreen({Key? key}) : super(key: key);
@@ -11,9 +12,11 @@ class GameLimitsScreen extends StatefulWidget {
 
 class _GameLimitsScreenState extends State<GameLimitsScreen> {
   int _gameLimitMinutes = 20;
+  bool _autoRestrictGames = true;
   List<InstalledAppModel> _allApps = [];
   List<InstalledAppModel> _filteredApps = [];
   bool _isLoading = true;
+  bool _showGamesOnly = true;
   final TextEditingController _searchController = TextEditingController();
 
   @override
@@ -22,12 +25,19 @@ class _GameLimitsScreenState extends State<GameLimitsScreen> {
     _load();
   }
 
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
   Future<void> _load() async {
     final data = await NativeBridge.getDashboardData();
     final apps = await NativeBridge.getInstalledApps();
     if (mounted) {
       setState(() {
         _gameLimitMinutes = data.gameLimitMinutes;
+        _autoRestrictGames = data.autoRestrictGames;
         _allApps = apps;
         _filterApps(_searchController.text);
         _isLoading = false;
@@ -35,11 +45,23 @@ class _GameLimitsScreenState extends State<GameLimitsScreen> {
     }
   }
 
+  Future<void> _toggleAutoRestrictGames(bool enabled) async {
+    setState(() => _autoRestrictGames = enabled);
+    await NativeBridge.setAutoRestrictGames(enabled);
+    await _load();
+  }
+
   void _filterApps(String query) {
+    var source = _allApps;
+    if (_showGamesOnly) {
+      final games = _allApps.where((app) => app.isGame || app.isRestricted).toList();
+      // If OS reports games or restricted apps, use them; otherwise show all
+      source = games.isNotEmpty ? games : _allApps;
+    }
     if (query.trim().isEmpty) {
-      _filteredApps = List.from(_allApps);
+      _filteredApps = List.from(source);
     } else {
-      _filteredApps = _allApps
+      _filteredApps = source
           .where((app) =>
               app.name.toLowerCase().contains(query.toLowerCase()) ||
               app.packageName.toLowerCase().contains(query.toLowerCase()))
@@ -62,12 +84,12 @@ class _GameLimitsScreenState extends State<GameLimitsScreen> {
     final restrictedCount = _allApps.where((a) => a.isRestricted).length;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0F172A),
+      backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0F172A),
+        backgroundColor: const Color(0xFFF8FAFC),
         elevation: 0,
-        title: const Text('Game & App Time Limits', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-        iconTheme: const IconThemeData(color: Colors.white),
+        title: const Text('Game & App Time Limits', style: TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.bold)),
+        iconTheme: const IconThemeData(color: Color(0xFF0F172A)),
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator(color: Color(0xFF3B82F6)))
@@ -75,12 +97,12 @@ class _GameLimitsScreenState extends State<GameLimitsScreen> {
               children: [
                 // Top Limit Slider Card
                 Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  padding: const EdgeInsets.all(18),
+                  margin: const EdgeInsets.fromLTRB(16, 6, 16, 4),
+                  padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF1E293B),
+                    color: Colors.white,
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: const Color(0xFF334155)),
+                    border: Border.all(color: const Color(0xFFE2E8F0)),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -90,36 +112,127 @@ class _GameLimitsScreenState extends State<GameLimitsScreen> {
                         children: [
                           const Text(
                             'Session Time Limit',
-                            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+                            style: TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.bold, fontSize: 15),
                           ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF3B82F6).withOpacity(0.2),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              '$_gameLimitMinutes min',
-                              style: const TextStyle(color: Color(0xFF3B82F6), fontWeight: FontWeight.bold),
+                          InkWell(
+                            onTap: () async {
+                              final selected = await DurationPickerDialog.show(
+                                context,
+                                title: 'Game Session Limit',
+                                description: 'Scroll hours and minutes allowed for games before lockdown.',
+                                initialMinutes: _gameLimitMinutes,
+                                minMinutes: 1,
+                                maxMinutes: 300,
+                                quickPresets: [10, 15, 20, 30, 45, 60, 90, 120],
+                              );
+                              if (selected != null) {
+                                _updateLimit(selected);
+                              }
+                            },
+                            borderRadius: BorderRadius.circular(8),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF3B82F6).withOpacity(0.15),
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: const Color(0xFF3B82F6).withOpacity(0.4)),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    '$_gameLimitMinutes min',
+                                    style: const TextStyle(color: Color(0xFF3B82F6), fontWeight: FontWeight.bold),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  const Icon(Icons.edit, size: 12, color: Color(0xFF3B82F6)),
+                                ],
+                              ),
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 4),
                       Text(
-                        'Marked games will be auto-locked once your nephew plays for $_gameLimitMinutes minutes.',
-                        style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+                        'Marked games share a $_gameLimitMinutes min daily pool in Kids Mode & are blocked during Study Zone.',
+                        style: const TextStyle(color: Color(0xFF64748B), fontSize: 11.5),
                       ),
-                      const SizedBox(height: 10),
-                      Slider(
-                        value: _gameLimitMinutes.toDouble(),
-                        min: 5,
-                        max: 60,
-                        divisions: 11,
-                        activeColor: const Color(0xFF3B82F6),
-                        inactiveColor: const Color(0xFF334155),
-                        label: '$_gameLimitMinutes min',
-                        onChanged: (val) => _updateLimit(val.round()),
+                      const SizedBox(height: 6),
+                      SliderTheme(
+                        data: SliderTheme.of(context).copyWith(
+                          trackHeight: 3.5,
+                          thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
+                          overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
+                        ),
+                        child: Slider(
+                          value: _gameLimitMinutes.toDouble().clamp(5.0, 60.0),
+                          min: 5,
+                          max: 60,
+                          divisions: 11,
+                          activeColor: const Color(0xFF3B82F6),
+                          inactiveColor: const Color(0xFFE2E8F0),
+                          label: '$_gameLimitMinutes min',
+                          onChanged: (val) => _updateLimit(val.round()),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // Auto-Restrict Newly Installed & Existing Games Toggle Card
+                Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: _autoRestrictGames
+                          ? const Color(0xFF10B981).withOpacity(0.45)
+                          : const Color(0xFFE2E8F0),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: _autoRestrictGames
+                              ? const Color(0xFF10B981).withOpacity(0.12)
+                              : const Color(0xFFF1F5F9),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(
+                          Icons.auto_awesome_rounded,
+                          color: _autoRestrictGames ? const Color(0xFF10B981) : const Color(0xFF64748B),
+                          size: 18,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Auto-Restrict New & Installed Games',
+                              style: TextStyle(
+                                color: Color(0xFF0F172A),
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13.5,
+                              ),
+                            ),
+                            SizedBox(height: 2),
+                            Text(
+                              'Silently adds newly downloaded & existing games. Uncheck any game below to exempt it.',
+                              style: TextStyle(color: Color(0xFF64748B), fontSize: 11.5, height: 1.25),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Switch(
+                        value: _autoRestrictGames,
+                        activeColor: const Color(0xFF10B981),
+                        onChanged: _toggleAutoRestrictGames,
                       ),
                     ],
                   ),
@@ -131,19 +244,41 @@ class _GameLimitsScreenState extends State<GameLimitsScreen> {
                   child: TextField(
                     controller: _searchController,
                     onChanged: (q) => setState(() => _filterApps(q)),
-                    style: const TextStyle(color: Colors.white, fontSize: 14),
+                    style: const TextStyle(color: Color(0xFF0F172A), fontSize: 14),
                     decoration: InputDecoration(
                       hintText: 'Search installed games or apps...',
                       hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 14),
                       prefixIcon: const Icon(Icons.search, color: Color(0xFF64748B)),
                       filled: true,
-                      fillColor: const Color(0xFF1E293B),
+                      fillColor: Colors.white,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: BorderSide.none,
                       ),
                       contentPadding: const EdgeInsets.symmetric(vertical: 12),
                     ),
+                  ),
+                ),
+
+                // Filter Tabs: Games Only vs All Installed
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                  child: Row(
+                    children: [
+                      _buildTypeFilterChip('🎮 Games Only', _showGamesOnly, () {
+                        setState(() {
+                          _showGamesOnly = true;
+                          _filterApps(_searchController.text);
+                        });
+                      }),
+                      const SizedBox(width: 8),
+                      _buildTypeFilterChip('📱 All Installed Apps', !_showGamesOnly, () {
+                        setState(() {
+                          _showGamesOnly = false;
+                          _filterApps(_searchController.text);
+                        });
+                      }),
+                    ],
                   ),
                 ),
 
@@ -154,7 +289,9 @@ class _GameLimitsScreenState extends State<GameLimitsScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'INSTALLED APPS (${_filteredApps.length})',
+                        _showGamesOnly
+                            ? 'INSTALLED GAMES (${_filteredApps.length})'
+                            : 'INSTALLED APPS (${_filteredApps.length})',
                         style: const TextStyle(color: Color(0xFF64748B), fontSize: 12, fontWeight: FontWeight.bold),
                       ),
                       Text(
@@ -175,7 +312,7 @@ class _GameLimitsScreenState extends State<GameLimitsScreen> {
                           ),
                         )
                       : ListView.separated(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                          padding: EdgeInsets.fromLTRB(16, 6, 16, 16 + MediaQuery.of(context).padding.bottom + 32),
                           itemCount: _filteredApps.length,
                           separatorBuilder: (_, __) => const SizedBox(height: 8),
                           itemBuilder: (context, index) {
@@ -183,15 +320,21 @@ class _GameLimitsScreenState extends State<GameLimitsScreen> {
                             return Container(
                               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                               decoration: BoxDecoration(
-                                color: app.isRestricted
-                                    ? const Color(0xFF1E293B)
-                                    : const Color(0xFF161F2E),
-                                borderRadius: BorderRadius.circular(12),
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(14),
                                 border: Border.all(
                                   color: app.isRestricted
-                                      ? const Color(0xFF3B82F6).withOpacity(0.5)
-                                      : const Color(0xFF243044),
+                                      ? const Color(0xFF3B82F6)
+                                      : const Color(0xFFE2E8F0),
+                                  width: app.isRestricted ? 1.5 : 1.0,
                                 ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.02),
+                                    blurRadius: 8,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                ],
                               ),
                               child: Row(
                                 children: [
@@ -200,8 +343,8 @@ class _GameLimitsScreenState extends State<GameLimitsScreen> {
                                     height: 40,
                                     decoration: BoxDecoration(
                                       color: app.isRestricted
-                                          ? const Color(0xFF3B82F6).withOpacity(0.2)
-                                          : const Color(0xFF0F172A),
+                                          ? const Color(0xFF3B82F6).withOpacity(0.12)
+                                          : const Color(0xFFF1F5F9),
                                       borderRadius: BorderRadius.circular(10),
                                     ),
                                     child: Icon(
@@ -215,15 +358,59 @@ class _GameLimitsScreenState extends State<GameLimitsScreen> {
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Text(
-                                          app.name,
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 14,
-                                          ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
+                                        Row(
+                                          children: [
+                                            Flexible(
+                                              child: Text(
+                                                app.name,
+                                                style: const TextStyle(
+                                                  color: Color(0xFF0F172A),
+                                                  fontWeight: FontWeight.bold,
+                                                  fontSize: 14,
+                                                ),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                            if (app.isGame) ...[
+                                              const SizedBox(width: 6),
+                                              Container(
+                                                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+                                                decoration: BoxDecoration(
+                                                  color: const Color(0xFF8B5CF6).withOpacity(0.12),
+                                                  borderRadius: BorderRadius.circular(4),
+                                                  border: Border.all(color: const Color(0xFF8B5CF6).withOpacity(0.3)),
+                                                ),
+                                                child: const Text(
+                                                  'GAME',
+                                                  style: TextStyle(
+                                                    color: Color(0xFF7C3AED),
+                                                    fontSize: 8.5,
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                            if (app.isGame && !app.isRestricted && app.isExempted) ...[
+                                              const SizedBox(width: 5),
+                                              Container(
+                                                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+                                                decoration: BoxDecoration(
+                                                  color: const Color(0xFF10B981).withOpacity(0.12),
+                                                  borderRadius: BorderRadius.circular(4),
+                                                  border: Border.all(color: const Color(0xFF10B981).withOpacity(0.35)),
+                                                ),
+                                                child: const Text(
+                                                  'ALLOWED',
+                                                  style: TextStyle(
+                                                    color: Color(0xFF047857),
+                                                    fontSize: 8.5,
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ],
                                         ),
                                         const SizedBox(height: 2),
                                         Text(
@@ -231,7 +418,7 @@ class _GameLimitsScreenState extends State<GameLimitsScreen> {
                                           style: TextStyle(
                                             color: app.usedMinutes >= _gameLimitMinutes
                                                 ? const Color(0xFFEF4444)
-                                                : const Color(0xFF94A3B8),
+                                                : const Color(0xFF64748B),
                                             fontSize: 12,
                                           ),
                                         ),
@@ -251,6 +438,39 @@ class _GameLimitsScreenState extends State<GameLimitsScreen> {
                 ),
               ],
             ),
+    );
+  }
+
+  Widget _buildTypeFilterChip(String label, bool isSelected, VoidCallback onTap) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+        decoration: BoxDecoration(
+          color: isSelected ? const Color(0xFF3B82F6) : Colors.white,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: isSelected ? const Color(0xFF3B82F6) : const Color(0xFFE2E8F0),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.02),
+              blurRadius: 4,
+              offset: const Offset(0, 1),
+            ),
+          ],
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: isSelected ? Colors.white : const Color(0xFF64748B),
+            fontSize: 12,
+            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+          ),
+        ),
+      ),
     );
   }
 }

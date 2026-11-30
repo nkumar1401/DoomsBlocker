@@ -30,10 +30,13 @@ migrate_working_dir/
 /build/
 
 # Android related
+**/android/build/
 **/android/**/gradle-wrapper.jar
 **/android/.gradle
+**/android/.kotlin
 **/android/captures/
 **/android/gradlew
 **/android/gradlew.bat
 **/android/local.properties
 **/android/**/GeneratedPluginRegistrant.java
+.kotlin/

@@ -1,0 +1,55 @@
+{
+  "project_info": {
+    "project_number": "371931303362",
+    "project_id": "doomsblocker-cf7e7",
+    "storage_bucket": "doomsblocker-cf7e7.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:371931303362:android:ddf158e098dd4f7f141a5b",
+        "android_client_info": {
+          "package_name": "com.doomsblocker.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "371931303362-66cnuso1b8lcaun0jns68b8c7qtpqc61.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.doomsblocker.app",
+            "certificate_hash": "bcb517b5d59eba0372c97e48279fc4bfafa5f35b"
+          }
+        },
+        {
+          "client_id": "371931303362-67vpo0kvnura151i2fngs36crqca9ojo.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.doomsblocker.app",
+            "certificate_hash": "ca62d9fe52b707e6cdd1dbaf82548beb6709f82a"
+          }
+        },
+        {
+          "client_id": "371931303362-1f7s3cbd6hh3dgfta8r4sfhs1quco46p.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAP-H955Bqr6elIopybbq-NI9mC8nw8HIA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "371931303362-1f7s3cbd6hh3dgfta8r4sfhs1quco46p.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

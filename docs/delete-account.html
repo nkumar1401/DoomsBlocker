@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Account &amp; Data Deletion — DoomsBlocker</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #0891b2;
+    }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .wrap { max-width: 780px; margin: 36px auto; padding: 0 20px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+    h1 { margin: 0 0 6px; font-size: 1.75rem; }
+    .meta { color: var(--muted); font-size: 0.92rem; margin-bottom: 24px; }
+    h2 { margin-top: 24px; font-size: 1.15rem; }
+    p, li { color: #1e293b; }
+    a { color: var(--accent); }
+    nav { margin-bottom: 16px; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav><a href="index.html">&larr; DoomsBlocker Legal Home</a></nav>
+    <div class="card">
+      <h1>Account &amp; Data Deletion</h1>
+      <div class="meta">App: DoomsBlocker: Focus &amp; Study (<code>com.doomsblocker.app</code>)</div>
+
+      <h2>Option 1: Delete Directly Inside the App (Instant)</h2>
+      <ol>
+        <li>Open <strong>DoomsBlocker</strong> on your Android device.</li>
+        <li>Tap <strong>Settings &amp; Trust</strong> (settings icon on the dashboard).</li>
+        <li>Tap <strong>Delete Account &amp; Cloud Data</strong> and confirm.</li>
+      </ol>
+      <p>This immediately deletes your Firebase Authentication account, your Cloud Firestore trial record (<code>users/{uid}</code>), and signs you out.</p>
+
+      <h2>Option 2: Request Deletion by Email</h2>
+      <p>If you no longer have the app installed, email <a href="mailto:nkbhagatkar@gmail.com?subject=DoomsBlocker%20Account%20Deletion%20Request">nkbhagatkar@gmail.com</a> from your registered Google email address with the subject <strong>"DoomsBlocker Account Deletion Request"</strong>. We will delete your Firebase Authentication record and Firestore user document within 7 days.</p>
+
+      <h2>What Data Is Deleted vs. Retained</h2>
+      <ul>
+        <li><strong>Deleted:</strong> Your Firebase User ID, email association, and Cloud Firestore trial timestamp record.</li>
+        <li><strong>On-Device Data:</strong> Focus timers, rules, and PINs are stored only on your device and are removed when you uninstall DoomsBlocker or clear app data.</li>
+        <li><strong>Billing Records:</strong> Google Play Billing purchase receipts remain managed by Google LLC under Google Play's statutory billing records.</li>
+      </ul>
+    </div>
+  </div>
+</body>
+</html>
