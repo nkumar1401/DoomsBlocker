@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — DoomsBlocker</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #0891b2;
+    }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .wrap { max-width: 780px; margin: 36px auto; padding: 0 20px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+    h1 { margin: 0 0 6px; font-size: 1.75rem; }
+    .meta { color: var(--muted); font-size: 0.92rem; margin-bottom: 24px; }
+    h2 { margin-top: 24px; font-size: 1.15rem; }
+    p, li { color: #1e293b; }
+    a { color: var(--accent); }
+    nav { margin-bottom: 16px; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav><a href="index.html">&larr; DoomsBlocker Legal Home</a></nav>
+    <div class="card">
+      <h1>Privacy Policy</h1>
+      <div class="meta">App: DoomsBlocker: Focus &amp; Study (<code>com.doomsblocker.app</code>) &bull; Updated: November 30, 2026</div>
+
+      <h2>1. Minimal Account &amp; Local-First Data</h2>
+      <p>DoomsBlocker processes your focus timers, blocked channel lists, game limits, Parent PIN, and Library Study Zone sessions locally on your device. Cloud auto-backup is disabled (<code>allowBackup=false</code>).</p>
+      <p>When you sign in with Google (via Firebase Authentication), we collect only:</p>
+      <ul>
+        <li>Your Google account <strong>Email address</strong>, <strong>Display Name</strong> (if provided by Google Sign-In), and <strong>Firebase User ID</strong>.</li>
+        <li>Your <strong>9-day Kids Mode trial start timestamp</strong> stored securely in Cloud Firestore over HTTPS (TLS) to prevent trial abuse and restore your entitlement across reinstalls.</li>
+      </ul>
+      <p>We contain <strong>zero ads</strong>, <strong>zero third-party analytics/telemetry SDKs</strong>, and we never sell or share your personal data with third parties. We never upload your watch history, app usage stats, or browsing activity.</p>
+
+      <h2>2. Android Permissions &amp; On-Device Scope</h2>
+      <ul>
+        <li><strong>Usage Access (<code>PACKAGE_USAGE_STATS</code>):</strong> Used strictly on-device to calculate daily screen-time limits for Kids Mode and Study Zone.</li>
+        <li><strong>Display Over Other Apps (<code>SYSTEM_ALERT_WINDOW</code>):</strong> Used to show the 5-second lock screen countdown overlay when a configured limit is reached.</li>
+        <li><strong>Accessibility Service (<code>BIND_ACCESSIBILITY_SERVICE</code>, optional):</strong> When enabled by the user, used exclusively on-device to detect short-form video players (e.g., YouTube Shorts, Instagram Reels) and restricted games. It never logs typed text, passwords, or private messages.</li>
+        <li><strong>Camera (<code>CAMERA</code>):</strong> Used only in Library Study Zone to scan physical Entrance/Exit QR codes locally. No photos or videos are saved or transmitted.</li>
+        <li><strong>Device Admin (<code>BIND_DEVICE_ADMIN</code>, optional):</strong> Used only when a parent enables Kids Mode Uninstall Protection so children cannot uninstall the app without the Parent PIN.</li>
+      </ul>
+
+      <h2>3. Banking, UPI &amp; Payment App Immunity</h2>
+      <p>DoomsBlocker strictly ignores banking, UPI, wallet, and authentication apps (including Google Pay, PhonePe, Paytm, and BHIM). No accessibility node queries or screen inspections are ever performed inside payment apps.</p>
+
+      <h2>4. Account &amp; Data Deletion</h2>
+      <p>You can delete your account and cloud trial record anytime directly inside the app via <strong>Settings &amp; Trust &rarr; Delete Account &amp; Cloud Data</strong>, or by visiting our <a href="delete-account.html">Account Deletion page</a> or emailing <a href="mailto:nkbhagatkar@gmail.com">nkbhagatkar@gmail.com</a>.</p>
+
+      <h2>5. Contact</h2>
+      <p>Developer Contact: <a href="mailto:nkbhagatkar@gmail.com">nkbhagatkar@gmail.com</a></p>
+    </div>
+  </div>
+</body>
+</html>
